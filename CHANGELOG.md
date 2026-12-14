@@ -12,6 +12,8 @@
 
 ### Fixed
 
+- Fixed EDT file-data access errors when updating Show Text Editor and Show Table Editor in Find Action (#1158)
+
 ## 252.56.1 - Nov 14, 2026
 
 ### Fixed
