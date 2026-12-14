@@ -13,6 +13,7 @@
 ### Fixed
 
 - Fixed EDT file-data access errors when updating Show Text Editor and Show Table Editor in Find Action (#1158)
+- Fixed an exception in database export previews caused by loading persistent CSV project settings on the UI thread (#1159)
 
 ## 252.56.1 - Nov 14, 2026
 
