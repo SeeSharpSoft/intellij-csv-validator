@@ -19,7 +19,7 @@ public class EditableCellFocusAction extends WrappedAction implements ActionList
     }
 
     /*
-     *  Provide the custom behaviour of the Action
+     *  Provide the custom behavior of the Action
      */
 
     public void actionPerformed(ActionEvent e) {

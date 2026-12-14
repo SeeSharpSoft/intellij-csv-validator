@@ -71,8 +71,11 @@ public abstract class CsvEditorViewActions extends ToggleAction implements DumbA
     private static @Nullable CsvEditorTab findSwitchableTab(@NotNull AnActionEvent event) {
         Project project = event.getProject();
         FileEditor fileEditor = event.getData(PlatformCoreDataKeys.FILE_EDITOR);
-        VirtualFile file = event.getData(CommonDataKeys.VIRTUAL_FILE);
-        if (project == null || fileEditor == null || file == null) {
+        if (project == null || fileEditor == null) {
+            return null;
+        }
+        VirtualFile file = fileEditor.getFile();
+        if (file == null) {
             return null;
         }
         CsvEditorTab tab = CsvEditorTab.find(project, file, fileEditor);

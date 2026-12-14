@@ -178,6 +178,8 @@ The predefined separators are **,** (comma), **;** (semicolon), **:** (colon), *
 
 _Default Value Separator_ defines the separator used for newly created or opened CSV files. You can change the separator for an individual file from the editor's context menu.
 
+CSV previews without a backing file, such as database export previews, use the default value separator and escape character.
+
 ###### Auto Detect
 
 The separator of a newly opened CSV file can be detected automatically by comparing the occurrences of predefined separators.

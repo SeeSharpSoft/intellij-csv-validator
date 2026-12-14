@@ -91,8 +91,8 @@ abstract class WrappedAction implements Action {
     }
 
     //
-//  Delegate the Action interface methods to the original Action
-//
+    //  Delegate the Action interface methods to the original Action
+    //
     public void addPropertyChangeListener(PropertyChangeListener listener) {
         originalAction.addPropertyChangeListener(listener);
     }
