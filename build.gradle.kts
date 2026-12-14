@@ -134,7 +134,7 @@ intellijPlatformTesting {
     // Manual compatibility check with Big Data Tools (#937), which requires IntelliJ IDEA Ultimate 2025.2.6 or newer.
     runIde.register("runIdeWithBigDataTools") {
         type = IntelliJPlatformType.IntellijIdeaUltimate
-        version = environment("BIG_DATA_TOOLS_IDEA_VERSION", "2025.2.6.4")
+        version = environment("BIG_DATA_TOOLS_IDEA_VERSION", "2025.2.6.5")
         plugins {
             compatiblePlugin("com.intellij.bigdatatools.core")
         }

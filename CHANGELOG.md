@@ -6,6 +6,16 @@
 
 ### Changed
 
+### Removed
+
+### Fixed
+
+## 252.56.2 - Dec 13, 2026
+
+### Added
+
+### Changed
+
 - Improved type safety for the settings dropdown renderer and cleaned up Swing action comments without changing behavior
 
 ### Removed
