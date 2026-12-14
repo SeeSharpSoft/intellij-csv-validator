@@ -5,14 +5,14 @@ import java.awt.*;
 import java.util.function.Function;
 
 public class CustomDisplayListCellRenderer<E> implements ListCellRenderer<E> {
-    private final ListCellRenderer myDelegate;
+    private final ListCellRenderer<Object> myDelegate;
     private final Function<E, String> myDisplayFunction;
 
     public CustomDisplayListCellRenderer(Function<E, String> displayFunction) {
         this(new DefaultListCellRenderer(), displayFunction);
     }
 
-    public CustomDisplayListCellRenderer(ListCellRenderer delegate, Function<E, String> displayFunction) {
+    public CustomDisplayListCellRenderer(ListCellRenderer<Object> delegate, Function<E, String> displayFunction) {
         this.myDelegate = delegate;
         this.myDisplayFunction = displayFunction;
     }

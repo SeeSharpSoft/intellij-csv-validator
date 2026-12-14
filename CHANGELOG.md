@@ -6,6 +6,8 @@
 
 ### Changed
 
+- Improved type safety for the settings dropdown renderer and cleaned up Swing action comments without changing behavior
+
 ### Removed
 
 ### Fixed
