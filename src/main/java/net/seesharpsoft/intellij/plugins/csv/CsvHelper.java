@@ -110,7 +110,7 @@ public final class CsvHelper {
     }
 
     public static @NotNull CsvValueSeparator getValueSeparator(Project project, VirtualFile virtualFile) {
-        return project == null ?
+        return project == null || virtualFile == null ?
                 CsvEditorSettings.getInstance().getDefaultValueSeparator() :
                 CsvFileAttributes.getInstance(project).getValueSeparator(project, virtualFile);
     }
@@ -128,7 +128,7 @@ public final class CsvHelper {
     }
 
     public static @NotNull CsvEscapeCharacter getEscapeCharacter(Project project, VirtualFile virtualFile) {
-        return project == null ?
+        return project == null || virtualFile == null ?
                 CsvEditorSettings.getInstance().getDefaultEscapeCharacter() :
                 CsvFileAttributes.getInstance(project).getEscapeCharacter(project, virtualFile);
     }

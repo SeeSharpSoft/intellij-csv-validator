@@ -10,6 +10,21 @@
 
 ### Fixed
 
+## 252.56.2 - Dec 13, 2026
+
+### Added
+
+### Changed
+
+- Improved type safety for the settings dropdown renderer and cleaned up Swing action comments without changing behavior
+
+### Removed
+
+### Fixed
+
+- Fixed EDT file-data access errors when updating Show Text Editor and Show Table Editor in Find Action (#1158)
+- Fixed an exception in database export previews caused by loading persistent CSV project settings on the UI thread (#1159)
+
 ## 252.56.1 - Nov 14, 2026
 
 ### Fixed

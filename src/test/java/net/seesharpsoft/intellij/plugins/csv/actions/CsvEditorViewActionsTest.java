@@ -4,12 +4,17 @@ import com.intellij.ide.DataManager;
 import com.intellij.ide.impl.HeadlessDataManager;
 import com.intellij.openapi.actionSystem.*;
 import com.intellij.openapi.actionSystem.ex.ActionUtil;
+import com.intellij.openapi.actionSystem.impl.PresentationFactory;
+import com.intellij.openapi.actionSystem.impl.Utils;
+import com.intellij.openapi.application.ReadAction;
 import com.intellij.openapi.fileEditor.FileEditor;
 import com.intellij.openapi.fileEditor.impl.EditorComposite;
 import com.intellij.openapi.fileEditor.impl.EditorWindow;
 import com.intellij.openapi.fileEditor.impl.text.PsiAwareTextEditorImpl;
+import com.intellij.openapi.util.registry.Registry;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.testFramework.PlatformTestUtil;
+import com.intellij.util.concurrency.AppExecutorUtil;
 import net.seesharpsoft.intellij.plugins.csv.CsvFileEditorManagerTestCase;
 import net.seesharpsoft.intellij.plugins.csv.editor.CsvTextEditor;
 import net.seesharpsoft.intellij.plugins.csv.editor.table.CsvTableEditor;
@@ -19,6 +24,7 @@ import javax.swing.JComponent;
 import javax.swing.SwingConstants;
 import java.awt.Component;
 import java.util.Arrays;
+import java.util.List;
 
 public class CsvEditorViewActionsTest extends CsvFileEditorManagerTestCase {
 
@@ -136,6 +142,29 @@ public class CsvEditorViewActionsTest extends CsvFileEditorManagerTestCase {
         perform(SHOW_TABLE_EDITOR, textEditorComponent, ActionPlaces.KEYBOARD_SHORTCUT, ActionUiKind.NONE);
 
         assertInstanceOf(composite.getSelectedEditor(), CsvTableEditor.class);
+    }
+
+    public void testFindActionOffersTableEditorWhenFileDataRequiresBackgroundResolution() throws Exception {
+        EditorComposite composite = openCsvFile();
+        AnAction action = ActionManager.getInstance().getAction(SHOW_TABLE_EDITOR);
+        Registry.get("actionSystem.update.actions.warn.dataRules.on.edt").setValue(true, getTestRootDisposable());
+        DataContext context = Utils.createAsyncDataContext(DataContext.EMPTY_CONTEXT, (UiDataProvider) sink -> {
+            sink.set(CommonDataKeys.PROJECT, getProject());
+            sink.set(PlatformCoreDataKeys.FILE_EDITOR, composite.getSelectedEditor());
+            sink.lazy(CommonDataKeys.VIRTUAL_FILE, () -> csvFile);
+        });
+        var file = ReadAction.nonBlocking(() -> context.getData(CommonDataKeys.VIRTUAL_FILE))
+                .submit(AppExecutorUtil.getAppExecutorService());
+        PlatformTestUtil.waitWithEventsDispatching("Find Action file data resolved", file::isDone, 10);
+        assertSame(csvFile, file.get());
+        PresentationFactory presentations = new PresentationFactory();
+        var update = Utils.expandActionGroupAsync(new DefaultActionGroup(action), presentations, context,
+                ActionPlaces.ACTION_SEARCH, ActionUiKind.NONE, false);
+        PlatformTestUtil.waitWithEventsDispatching("Find Action view switch updated", update::isDone, 10);
+
+        assertEquals(List.of(action), update.get());
+        assertTrue(presentations.getPresentation(action).isEnabledAndVisible());
+        assertFalse(Toggleable.isSelected(presentations.getPresentation(action)));
     }
 
     private EditorComposite openCsvFile() {

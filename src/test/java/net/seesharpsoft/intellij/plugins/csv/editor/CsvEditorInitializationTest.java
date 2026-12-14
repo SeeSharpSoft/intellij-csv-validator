@@ -1,5 +1,6 @@
 package net.seesharpsoft.intellij.plugins.csv.editor;
 
+import com.intellij.ide.highlighter.HighlighterFactory;
 import com.intellij.ide.plugins.PluginManagerCore;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.application.ReadAction;
@@ -8,6 +9,8 @@ import com.intellij.openapi.components.ComponentManagerEx;
 import com.intellij.openapi.components.State;
 import com.intellij.openapi.components.Storage;
 import com.intellij.openapi.editor.Document;
+import com.intellij.openapi.editor.highlighter.EditorHighlighter;
+import com.intellij.openapi.editor.highlighter.HighlighterIterator;
 import com.intellij.openapi.extensions.PluginId;
 import com.intellij.openapi.fileEditor.AsyncFileEditorProvider;
 import com.intellij.openapi.fileEditor.FileDocumentManager;
@@ -28,6 +31,7 @@ import kotlinx.coroutines.CoroutineStart;
 import kotlinx.coroutines.Deferred;
 import kotlinx.coroutines.Dispatchers;
 import net.seesharpsoft.intellij.plugins.csv.CsvBasePlatformTestCase;
+import net.seesharpsoft.intellij.plugins.csv.CsvFileType;
 import net.seesharpsoft.intellij.plugins.csv.CsvStorageHelper;
 import net.seesharpsoft.intellij.plugins.csv.components.CsvEscapeCharacter;
 import net.seesharpsoft.intellij.plugins.csv.components.CsvFileAttributes;
@@ -35,6 +39,7 @@ import net.seesharpsoft.intellij.plugins.csv.components.CsvValueSeparator;
 import net.seesharpsoft.intellij.plugins.csv.editor.table.CsvTableEditorProvider;
 import net.seesharpsoft.intellij.plugins.csv.editor.table.swing.CsvTableEditorSwing;
 import net.seesharpsoft.intellij.plugins.csv.editor.table.swing.CsvTableEditorSwingProvider;
+import net.seesharpsoft.intellij.plugins.csv.highlighter.CsvHighlightingElement;
 import net.seesharpsoft.intellij.plugins.csv.settings.CsvEditorSettings;
 import org.jdom.Element;
 import org.jetbrains.annotations.NotNull;
@@ -77,6 +82,26 @@ public class CsvEditorInitializationTest extends CsvBasePlatformTestCase {
 
     public void testTextEditorLoadsColdStateBeforeBuildingUi() throws Exception {
         checkColdEditorCreation(textProvider());
+    }
+
+    public void testFileTypePreviewUsesDefaultsWithoutLoadingProjectState() {
+        assertTrue(ApplicationManager.getApplication().isDispatchThread());
+        assertNull(getProject().getServiceIfCreated(CsvFileAttributes.class));
+        CsvEditorSettings settings = CsvEditorSettings.getInstance();
+        settings.setDefaultValueSeparator(CsvValueSeparator.SEMICOLON);
+        settings.setDefaultEscapeCharacter(CsvEscapeCharacter.BACKSLASH);
+
+        EditorHighlighter highlighter = HighlighterFactory.createHighlighter(getProject(), CsvFileType.INSTANCE);
+        highlighter.setText("\"quoted \\\"value\\\"\";second");
+
+        assertNull("A fileless preview must not load persistent CSV project state on EDT",
+                getProject().getServiceIfCreated(CsvFileAttributes.class));
+        HighlighterIterator iterator = highlighter.createIterator(18);
+        assertSame(CsvHighlightingElement.TokenBased.COMMA, iterator.getTokenType());
+        iterator.advance();
+        assertSame(CsvHighlightingElement.ColumnBased.forIndex(1), iterator.getTokenType());
+        iterator.advance();
+        assertTrue(iterator.atEnd());
     }
 
     public void testSlowTableStateLoadingKeepsEdtAndWriteActionsResponsive() throws Exception {
